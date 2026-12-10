@@ -1,14 +1,16 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
 [RequireComponent(typeof(CollisionLogic))]
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] PlayerData playerData;
-    private float gravity => (-2 * playerData.jumpHeight * (playerData.horizontalVelocity * playerData.horizontalVelocity)) / (playerData.horizontalDistance * playerData.horizontalDistance);
+    private float gravity => (-2 * playerData.jumpHeight) / (playerData.jumpTime * playerData.jumpTime);
+    private float jumpVel => (2 * playerData.jumpHeight / playerData.jumpTime);
 
-    Vector2 displacement; 
-    Vector2 velocity;
+    [SerializeField] Vector2 displacement; 
+    [SerializeField] Vector2 velocity;
     CollisionLogic collisionLogic;
 
     private void Awake()
@@ -22,16 +24,22 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    // Update is called once per frame
-    void Update()
+    public void OnJump(InputAction.CallbackContext context)
     {
-        
+        if (collisionLogic.grounded)
+        { 
+            velocity.y = jumpVel;
+        }
     }
-    
+
     private void FixedUpdate()
     {
-        displacement.y = (float)(velocity.y * Time.deltaTime + 0.5 * gravity * Time.deltaTime * Time.deltaTime); 
-        velocity.y += gravity * Time.deltaTime;
+        displacement.y = (velocity.y * Time.deltaTime + 0.5f * gravity * Time.deltaTime * Time.deltaTime);
+
+        if (!collisionLogic.grounded)
+        {
+            velocity.y += gravity * Time.deltaTime;
+        }
 
         collisionLogic.BoundsCheck(ref displacement, ref velocity);
 
