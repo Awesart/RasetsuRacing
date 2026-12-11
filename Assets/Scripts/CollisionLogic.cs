@@ -40,13 +40,13 @@ public class CollisionLogic : MonoBehaviour
     {
         //Figure out the location of rayOrigin based on the Y direction
         float yDirection = Vector3.Normalize(displacement).y;
-        Vector3 leftBound = yDirection > 0 ? rayOriginBounds.topLeftBound: rayOriginBounds.bottomLeftBound;
-        Vector3 rightBound = yDirection > 0 ? rayOriginBounds.topRightBound : rayOriginBounds.bottomRightBound;
+        Vector3 leftBound = yDirection >= 0 ? rayOriginBounds.topLeftBound: rayOriginBounds.bottomLeftBound;
+        Vector3 rightBound = yDirection >= 0 ? rayOriginBounds.topRightBound : rayOriginBounds.bottomRightBound;
         grounded = false;
         wallHit = false;
         
         float distance = rightBound.x - leftBound.x;
-        float rayDist = displacement.y;
+        float rayDist = Mathf.Abs(displacement.y);
         float partitionDist = distance / (rayCastCount - 1);
 
         Vector3 rayOrigin = leftBound;  
@@ -64,9 +64,9 @@ public class CollisionLogic : MonoBehaviour
             {
                 if (yDirection <= 0)
                 {
-                    vel.y = 0.0f;
+                    vel.y = -0.01f;
                     grounded = true;
-                    displacement.y = hit.distance;
+                    displacement.y = hit.distance >= echelon ? hit.distance : 0;
                 }
                 else
                 {

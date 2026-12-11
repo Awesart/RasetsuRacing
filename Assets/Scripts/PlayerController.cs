@@ -11,6 +11,7 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] Vector2 displacement; 
     [SerializeField] Vector2 velocity;
+    [SerializeField] double jumpPressedTime;
     CollisionLogic collisionLogic;
 
     private void Awake()
@@ -29,6 +30,7 @@ public class PlayerController : MonoBehaviour
         if (collisionLogic.grounded)
         { 
             velocity.y = jumpVel;
+            jumpPressedTime = context.duration;
         }
     }
 
