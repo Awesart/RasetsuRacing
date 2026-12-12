@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d9fe42be52da054e9c54d2d49054108, type: 3}
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
-  jumpHeight: 3.5
-  jumpTime: 0.5
+  jumpHeight: 3
+  jumpTime: 0.85
   horizontalDistance: 1
   horizontalVelocity: 1
+  gravityMul: 3.5

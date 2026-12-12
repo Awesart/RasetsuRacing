@@ -11,7 +11,7 @@ public class CollisionLogic : MonoBehaviour
     [SerializeField] private RayOriginBounds rayOriginBounds;
     [SerializeField] int rayCastCount = 2;
     [SerializeField] LayerMask layerMask;
-    public bool grounded = false, wallHit = false;
+    public bool grounded = false, ceilingHit = false, wallHit = false;
     [SerializeField] float echelon = 0.01f;
 
     BoxCollider2D col;
@@ -32,7 +32,53 @@ public class CollisionLogic : MonoBehaviour
     {
         InitializeRayOrigins();
 
-        VerticalCheck(ref displacement, ref vel);
+        if (displacement.y != 0)
+        {
+            VerticalCheck(ref displacement, ref vel);
+        }
+
+        if(displacement.x != 0)
+        {
+            HorizontalCheck(ref displacement, ref vel);
+        }
+       
+    }
+
+    //Checks bounds right and left
+    private void HorizontalCheck(ref Vector2 displacement, ref Vector2 vel)
+    {
+        //Figure out the location of rayOrigin based on the X direction
+        float xDirection = Vector3.Normalize(displacement).x;
+        Vector3 bottomBound = xDirection >= 0 ? rayOriginBounds.bottomRightBound : rayOriginBounds.bottomLeftBound;
+        Vector3 topBound = xDirection >= 0 ? rayOriginBounds.topRightBound : rayOriginBounds.topLeftBound;
+        grounded = false;
+        ceilingHit = false;
+
+        float distance = topBound.x - bottomBound.x;
+        float rayDist = Mathf.Abs(displacement.x);
+        float partitionDist = distance / (rayCastCount - 1);
+
+        Vector3 rayOrigin = bottomBound;
+
+        for (int i = 0; i < rayCastCount; i++)
+        {
+            RaycastHit2D hit = Physics2D.Raycast(rayOrigin, xDirection * Vector2.right, rayDist);
+
+            //Lines don't necessarily match up because they are drawn after the player is displaced. 
+            Vector3 rayEnd = rayOrigin + displacement.x * Vector3.right;
+            Debug.DrawLine(rayOrigin, rayEnd, Color.red);
+
+            //If ray collides with wall layer, set displacement equal to distance of ray collision. 
+            if (hit)
+            {
+                vel.x = 0.0f;
+                wallHit = true;
+                displacement.x = xDirection * hit.distance;
+                   
+            }
+
+            rayOrigin += partitionDist * Vector3.up;
+        }
     }
 
     //Checks bounds above and below
@@ -43,10 +89,10 @@ public class CollisionLogic : MonoBehaviour
         Vector3 leftBound = yDirection >= 0 ? rayOriginBounds.topLeftBound: rayOriginBounds.bottomLeftBound;
         Vector3 rightBound = yDirection >= 0 ? rayOriginBounds.topRightBound : rayOriginBounds.bottomRightBound;
         grounded = false;
-        wallHit = false;
+        ceilingHit = false;
         
         float distance = rightBound.x - leftBound.x;
-        float rayDist = Mathf.Abs(displacement.y);
+        float rayDist = Mathf.Abs(displacement.y) + 0.01f;
         float partitionDist = distance / (rayCastCount - 1);
 
         Vector3 rayOrigin = leftBound;  
@@ -66,12 +112,13 @@ public class CollisionLogic : MonoBehaviour
                 {
                     vel.y = -0.01f;
                     grounded = true;
-                    displacement.y = hit.distance >= echelon ? hit.distance : 0;
+                    displacement.y = yDirection * hit.distance;
                 }
                 else
                 {
                     vel.y = 0.0f;
-                    wallHit = true;
+                    ceilingHit = true;
+                    displacement.y = yDirection * hit.distance;
                 }
 
             }
@@ -81,7 +128,7 @@ public class CollisionLogic : MonoBehaviour
     }
 
     //Shrink collider bounds and establish the origins for each Ray.
-    private void InitializeRayOrigins()
+    private float InitializeRayOrigins()
     {
         float shrinkedAmount = col.bounds.extents.x * -0.15f;
         Bounds shrinkedBounds = new(col.bounds.center, col.bounds.size);
@@ -92,6 +139,8 @@ public class CollisionLogic : MonoBehaviour
         rayOriginBounds.bottomRightBound = new Vector3(shrinkedBounds.max.x, shrinkedBounds.min.y);
         rayOriginBounds.topLeftBound = new Vector3(shrinkedBounds.min.x, shrinkedBounds.max.y);
         rayOriginBounds.topRightBound = shrinkedBounds.max;
+
+        return shrinkedAmount;
     }
 
     private struct RayOriginBounds

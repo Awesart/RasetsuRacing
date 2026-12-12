@@ -7,4 +7,5 @@ public class PlayerData : ScriptableObject
     public float jumpTime;
     public float horizontalDistance;
     public float horizontalVelocity;
+    public float gravityMul;
 }

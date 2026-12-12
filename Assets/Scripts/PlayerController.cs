@@ -11,7 +11,9 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] Vector2 displacement; 
     [SerializeField] Vector2 velocity;
+    [SerializeField] Vector2 rawInput;
     [SerializeField] double jumpPressedTime;
+    [SerializeField] bool jumpButtonPressed, jumpButtonCancelled;
     CollisionLogic collisionLogic;
 
     private void Awake()
@@ -25,22 +27,44 @@ public class PlayerController : MonoBehaviour
 
     }
 
+    public void OnMove(InputAction.CallbackContext context)
+    {
+        rawInput = context.ReadValue<Vector2>();
+
+        displacement.x += rawInput.x;
+    }
+
     public void OnJump(InputAction.CallbackContext context)
     {
         if (collisionLogic.grounded)
         { 
             velocity.y = jumpVel;
-            jumpPressedTime = context.duration;
         }
+
+        jumpButtonPressed = context.ReadValueAsButton();
+        jumpButtonCancelled = context.canceled; 
     }
 
     private void FixedUpdate()
     {
         displacement.y = (velocity.y * Time.deltaTime + 0.5f * gravity * Time.deltaTime * Time.deltaTime);
 
+        jumpPressedTime = jumpButtonPressed ? jumpPressedTime + Time.deltaTime: 0;
+
+        //If we are not grounded apply gravity
         if (!collisionLogic.grounded)
         {
-            velocity.y += gravity * Time.deltaTime;
+            //If we are not grounded and the jump button is cancelled
+            
+            if (jumpButtonCancelled && jumpPressedTime < playerData.jumpTime)
+            {
+                velocity.y += playerData.gravityMul * gravity * Time.deltaTime;
+            }
+            else
+            {
+                velocity.y += gravity * Time.deltaTime;
+            }
+
         }
 
         collisionLogic.BoundsCheck(ref displacement, ref velocity);
