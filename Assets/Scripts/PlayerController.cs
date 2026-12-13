@@ -11,7 +11,7 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] Vector2 displacement; 
     [SerializeField] Vector2 velocity;
-    [SerializeField] Vector2 rawInput;
+    Vector2 moveInput;
     [SerializeField] double jumpPressedTime;
     [SerializeField] bool jumpButtonPressed, jumpButtonCancelled;
     CollisionLogic collisionLogic;
@@ -27,11 +27,10 @@ public class PlayerController : MonoBehaviour
 
     }
 
+    //OnMove doesn't apply per update just when a new input is detected. 
     public void OnMove(InputAction.CallbackContext context)
     {
-        rawInput = context.ReadValue<Vector2>();
-
-        displacement.x += rawInput.x;
+        moveInput = context.ReadValue<Vector2>();
     }
 
     public void OnJump(InputAction.CallbackContext context)
@@ -51,11 +50,32 @@ public class PlayerController : MonoBehaviour
 
         jumpPressedTime = jumpButtonPressed ? jumpPressedTime + Time.deltaTime: 0;
 
+        if (moveInput.x != 0)
+        {
+            displacement.x = moveInput.x * Time.deltaTime * velocity.x + 0.5f * playerData.runAccel * Time.deltaTime * Time.deltaTime;
+            
+            if (velocity.x > playerData.maxRunSpeed)
+            {
+                velocity.x = playerData.maxRunSpeed;
+            }
+
+            else
+            {
+                velocity.x += playerData.runAccel * Time.deltaTime;
+            }
+
+        }
+        else
+        {
+            displacement.x = 0;
+            velocity.x = 0;
+        }
+
         //If we are not grounded apply gravity
         if (!collisionLogic.grounded)
         {
             //If we are not grounded and the jump button is cancelled
-            
+
             if (jumpButtonCancelled && jumpPressedTime < playerData.jumpTime)
             {
                 velocity.y += playerData.gravityMul * gravity * Time.deltaTime;

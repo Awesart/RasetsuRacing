@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
   jumpHeight: 3
   jumpTime: 0.85
-  horizontalDistance: 1
-  horizontalVelocity: 1
+  maxRunSpeed: 4.5
+  runAccel: 10.49
   gravityMul: 3.5
